@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- SEO Meta Tags -->
+    <title>NEXUS AI | 3D Digital Solutions - Everything Visible</title>
+    <meta name="description" content="3D interactive AI platform where ALL features are visible. Digital marketing, animations, transactions in one view.">
+    <meta name="keywords" content="3D Website, Visible Features, AI Digital Marketing, All-in-One Platform, Interactive UI">
+    <meta name="author" content="NEXUS AI">
+    
+    <!-- Open Graph -->
+    <meta property="og:title" content="NEXUS AI - Everything Visible Platform">
+    <meta property="og:description" content="See ALL features at once in our 3D interactive interface">
+    <meta property="og:image" content="https://nexus-ai.com/og-3d.jpg">
+    
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "NEXUS AI 3D Platform",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "featureList": "Digital Marketing, SEO, Animations, Transactions, AI Tools",
+        "screenshot": "https://nexus-ai.com/screenshot.jpg"
+    }
+    </script>
+    
+    <!-- Three.js for 3D -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.min.js"></script>
+    
+    <!-- Tilt.js for 3D effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tilt.js/1.2.1/tilt.jquery.min.js"></script>
+    
+    <!-- Particles.js -->
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-purple: #b967ff;
+            --neon-pink: #ff00ff;
+            --dark-bg: #0a0a14;
+            --card-bg: rgba(20, 20, 40, 0.8);
+            --text-glow: 0 0 10px, 0 0 20px, 0 0 30px;
+        }
+        
+        body {
+            font-family: 'Exo 2', sans-serif;
+            background-color: var(--dark-bg);
+            color: white;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        /* Animated Background */
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+        }
+        
+        /* 3D Container */
+        .scene-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        #three-container {
+            width: 100%;
+            height: 100%;
+        }
+        
+        /* Main Layout - ALL VISIBLE */
+        .main-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 20px;
+            padding: 20px;
+            height: 100vh;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Each Feature Card - 3D Tilt Effect */
+        .feature-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 0 50px rgba(0, 243, 255, 0.4);
+            border-color: var(--neon-blue);
+        }
+        
+        /* Card Positions in Grid */
+        .card-1 { grid-area: 1 / 1 / 2 / 2; }
+        .card-2 { grid-area: 1 / 2 / 2 / 3; }
+        .card-3 { grid-area: 1 / 3 / 2 / 4; }
+        .card-4 { grid-area: 1 / 4 / 2 / 5; }
+        .card-5 { grid-area: 2 / 1 / 3 / 2; }
+        .card-6 { grid-area: 2 / 2 / 3 / 3; }
+        .card-7 { grid-area: 2 / 3 / 3 / 4; }
+        .card-8 { grid-area: 2 / 4 / 3 / 5; }
+        .card-9 { grid-area: 3 / 1 / 4 / 3; }
+        .card-10 { grid-area: 3 / 3 / 4 / 5; }
+        
+        /* Center Main Card */
+        .main-feature {
+            grid-area: 2 / 2 / 3 / 4;
+            background: linear-gradient(135deg, rgba(0, 243, 255, 0.2), rgba(185, 103, 255, 0.2));
+            border: 2px solid var(--neon-blue);
+            box-shadow: 0 0 60px rgba(0, 243, 255, 0.5);
+            z-index: 10;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 60px rgba(0, 243, 255, 0.5); }
+            50% { box-shadow: 0 0 90px rgba(0, 243, 255, 0.8); }
+        }
+        
+        /* Card Icons */
+        .card-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+            color: var(--neon-blue);
+            text-shadow: var(--text-glow) var(--neon-blue);
+        }
+        
+        .card-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .card-desc {
+            font-size: 14px;
+            opacity: 0.9;
+            line-height: 1.4;
+        }
+        
+        /* Status Indicators */
+        .status-indicator {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #00ff00;
+            box-shadow: 0 0 10px #00ff00;
+        }
+        
+        .status-active { background-color: #00ff00; box-shadow: 0 0 10px #00ff00; }
+        .status-pending { background-color: #ffff00; box-shadow: 0 0 10px #ffff00; }
+        .status-offline { background-color: #ff0000; box-shadow: 0 0 10px #ff0000; }
+        
+        /* Live Data Display */
+        .live-data {
+            font-family: 'Orbitron', monospace;
+            font-size: 12px;
+            color: var(--neon-pink);
+            margin-top: 10px;
+            text-shadow: 0 0 5px var(--neon-pink);
+        }
+        
+        /* Connection Lines */
+        .connection-line {
+            position: absolute;
+            background: linear-gradient(90deg, transparent, var(--neon-blue), transparent);
+            height: 1px;
+            z-index: 0;
+        }
+        
+        /* Control Panel */
+        .control-panel {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px 30px;
+            border-radius: 50px;
+            display: flex;
+            gap: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            z-index: 100;
+        }
+        
+        .control-btn {
+            background: transparent;
+            border: 1px solid var(--neon-blue);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .control-btn:hover {
+            background: var(--neon-blue);
+            color: black;
+            box-shadow: 0 0 20px var(--neon-blue);
+        }
+        
+        /* Floating Elements */
+        .floating-element {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, rgba(0, 243, 255, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            z-index: 0;
+            animation: float 15s infinite linear;
+        }
+        
+        @keyframes float {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(100px, 100px) rotate(90deg); }
+            50% { transform: translate(0, 200px) rotate(180deg); }
+            75% { transform: translate(-100px, 100px) rotate(270deg); }
+            100% { transform: translate(0, 0) rotate(360deg); }
+        }
+        
+        /* Real-time Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(185, 103, 255, 0.9);
+            padding: 15px 25px;
+            border-radius: 10px;
+            border-left: 5px solid var(--neon-blue);
+            z-index: 1000;
+            animation: slideIn 0.5s ease;
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .main-container {
+                grid-template-columns: repeat(3, 1fr);
+                grid-template-rows: repeat(4, 1fr);
+            }
+            
+            .card-1 { grid-area: 1 / 1 / 2 / 2; }
+            .card-2 { grid-area: 1 / 2 / 2 / 3; }
+            .card-3 { grid-area: 1 / 3 / 2 / 4; }
+            .card-4 { grid-area: 2 / 1 / 3 / 2; }
+            .card-5 { grid-area: 2 / 2 / 3 / 3; }
+            .card-6 { grid-area: 2 / 3 / 3 / 4; }
+            .card-7 { grid-area: 3 / 1 / 4 / 2; }
+            .card-8 { grid-area: 3 / 2 / 4 / 3; }
+            .main-feature { grid-area: 3 / 3 / 4 / 4; }
+            .card-9 { grid-area: 4 / 1 / 5 / 3; }
+            .card-10 { grid-area: 4 / 3 / 5 / 4; }
+        }
+        
+        @media (max-width: 768px) {
+            .main-container {
+                grid-template-columns: repeat(2, 1fr);
+                grid-template-rows: repeat(6, 1fr);
+                padding: 10px;
+                gap: 15px;
+            }
+            
+            .feature-card {
+                padding: 15px;
+            }
+            
+            .card-icon {
+                font-size: 30px;
+            }
+            
+            .card-title {
+                font-size: 14px;
+            }
+            
+            .control-panel {
+                flex-wrap: wrap;
+                width: 90%;
+                justify-content: center;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .main-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: repeat(10, 1fr);
+                height: auto;
+                min-height: 100vh;
+            }
+            
+            .feature-card {
+                min-height: 150px;
+            }
+            
+            .control-btn {
+                padding: 8px 15px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div id="particles-js"></div>
+    
+    <!-- 3D Container -->
+    <div class="scene-container">
+        <div id="three-container"></div>
+    </div>
+    
+    <!-- Floating Elements -->
+    <div class="floating-element" style="top: 10%; left: 5%;"></div>
+    <div class="floating-element" style="top: 60%; right: 10%; animation-delay: -5s;"></div>
+    <div class="floating-element" style="bottom: 20%; left: 20%; animation-delay: -10s;"></div>
+    
+    <!-- Main Grid - ALL FEATURES VISIBLE -->
+    <div class="main-container">
+        <!-- Card 1: AI Digital Marketing -->
+        <div class="feature-card card-1" data-tilt data-tilt-max="10">
+            <div class="status-indicator status-active"></div>
+            <div class="card-icon">
+                <i class="fas fa-brain"></i>
+            </div>
+            <h3 class="card-title">AI Marketing</h3>
+            <p class="card-desc">Real-time AI analysis and automated campaigns</p>
+            <div class="live-data" id="ai-stats">Active: 247 Campaigns</div>
+        </div>
+        
+        <!-- Card 2: 100% SEO -->
+        <div class="feature-card card-2" data-tilt data-tilt-max="10">
+            <div class="status-indicator status-active"></div>
+            <div class="card-icon">
+                <i class="fas fa-search"></i>
+            </div>
+            <h3 class="card-title">100% SEO</h3>
+            <p class="card-desc">Complete optimization with real-time ranking</p>
+            <div class="live-data" id="seo-stats">Rank: #1 Positions</div>
+        </div>
+        
+        <!-- Card 3: Web Development -->
+        <div class="feature-card card-3" data-tilt data-tilt-max="10">
+            <div class="status-indicator status-active"></div>
+            <div class="card-icon">
+                <i class="fas fa-code"></i>
+            </div>
+            <h3 class="card-title">Web Dev</h3>
+            <p class="card-desc">Custom responsive websites & applications</p>
+            <div class="live-data" id="web-stats">Online: 89 Projects</div>
+        </div>
+        
+        <!-- Card 4: Animations -->
+        <div class="feature-card card-4" data-tilt data-tilt-max="10">
+            <div class="status-indicator status-active"></div>
+            <div class="card-icon">
+                <i class="fas fa-film"></i>
+            </div>
+            <h3 class="card-title">3D Animations</h3>
+            <p class="card-desc">Interactive animations & motion graphics</p>
+            <div class="live-data" id="anim-stats">Rendering: 4K 60FPS</div>
+        </div>
+        
+        <!-- Card 5: Transactions -->
+        <div class="feature-card card-5" data-tilt data-tilt-max="10">
+            <div class="status-indicator status-active"></div>
+            <div class="card-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <h3 class="card-title">Secure Transactions</h3>
+            <p class="card-desc">PCI-compliant payment systems</p>
+            <div class="live-data" id="transaction-stats">Today: $24,589</div>
+        </div>
+        
+        <!-- MAIN CENTER CARD -->
+        <div class="feature-card main-feature" data-tilt data-tilt-max="20">
+            <div class="status-indicator status-active"></div>
+            <div class="card-icon">
+                <i class="fas fa-crown"></i>
+            </div>
+            <h3 class="card-title">NEXUS AI CONTROL</h3>
+            <p class="card-desc">Everything Visible Dashboard</p>
+            <div class="live-data" id="main-stats">All Systems: OPERATIONAL</div>
+            <div style="margin-top: 15px;">
+                <button class="control-btn" onclick="showAllFeatures()">SHOW ALL</button>
+            </div>
+        </div>
+        
+        <!-- Card 7: VIP Services -->
+        <div class="feature-card card-7" data-tilt data-tilt-max="10">
+            <div class="status-indicator status-active"></div>
+            <div class="card-icon">
+                <i class="fas fa-star"></i>
+            </div>
+            <h3 class="card-title">VIP Services</h3>
+            <p class="card-desc">Exclusive premium solutions</p>
+            <div class="live-data" id="vip-stats">Active VIPs: 47</div>
+        </div>
+        
+        <!-- Card 8: Analytics -->
+        <div class="feature-card card-8" data-tilt data-tilt-max="10">
+            <div class="status-indicator status-active"></div>
+            <div class="card-icon">
+                <i class="fas fa-chart-bar"></i>
+            </div>
+            <h3 class="card-title">Live Analytics</h3>
+            <p class="card-desc">Real-time data visualization</p>
+            <div class="live-data" id="analytics-stats">Visitors: 1,247 Live</div>
+        </div>
+        
+        <!-- Card 9: Support -->
+        <div class="feature-card card-9" data-tilt data-tilt-max="10">
+            <div class="status-indicator status-active"></div>
+            <div class="card-icon">
+                <i class="fas fa-headset"></i>
+            </div>
+            <h3 class="card-title">24/7 Support</h3>
+            <p class="card-desc">Instant AI + Human assistance</p>
+            <div class="live-data" id="support-stats">Response: < 2min</div>
+        </div>
+        
+        <!-- Card 10: API -->
+        <div class="feature-card card-10" data-tilt data-tilt-max="10">
+            <div class="status-indicator status-active"></div>
+            <div class="card-icon">
+                <i class="fas fa-network-wired"></i>
+            </div>
+            <h3 class="card-title">API Integration</h3>
+            <p class="card-desc">Connect all your systems</p>
+            <div class="live-data" id="api-stats">Connected: 156 APIs</div>
+        </div>
+    </div>
+    
+    <!-- Connection Lines (Drawn with JS) -->
+    <div class="connection-lines"></div>
+    
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <i class="fas fa-bell"></i> All Features Active | System: 100%
+    </div>
+    
+    <!-- Control Panel -->
+    <div class="control-panel">
+        <button class="control-btn" onclick="toggle3D()"><i class="fas fa-cube"></i> 3D ON</button>
+        <button class="control-btn" onclick="toggleAnimations()"><i class="fas fa-play"></i> ANIMATIONS</button>
+        <button class="control-btn" onclick="showTransactions()"><i class="fas fa-dollar-sign"></i> TRANSACTIONS</button>
+        <button class="control-btn" onclick="showSEO()"><i class="fas fa-chart-line"></i> SEO DATA</button>
+        <button class="control-btn" onclick="showVIP()"><i class="fas fa-crown"></i> VIP ACCESS</button>
+        <button class="control-btn" onclick="downloadReport()"><i class="fas fa-download"></i> EXPORT ALL</button>
+    </div>
+    
+    <script>
+        // Initialize Particles.js
+        particlesJS('particles-js', {
+            particles: {
+                number: { value: 80, density: { enable: true, value_area: 800 } },
+                color: { value: "#00f3ff" },
+                shape: { type: "circle" },
+                opacity: { value: 0.5, random: true },
+                size: { value: 3, random: true },
+                line_linked: {
+                    enable: true,
+                    distance: 150,
+                    color: "#b967ff",
+                    opacity: 0.2,
+                    width: 1
+                },
+                move: {
+                    enable: true,
+                    speed: 2,
+                    direction: "none",
+                    random: true,
+                    straight: false,
+                    out_mode: "out",
+                    bounce: false
+                }
+            },
+            interactivity: {
+                detect_on: "canvas",
+                events: {
+                    onhover: { enable: true, mode: "repulse" },
+                    onclick: { enable: true, mode: "push" }
+                }
+            }
+        });
+        
+        // Initialize Tilt.js for 3D card effects
+        if ($) {
+            $('.feature-card').tilt({
+                maxTilt: 15,
+                perspective: 1000,
+                easing: "cubic-bezier(.03,.98,.52,.99)",
+                speed: 300,
+                glare: true,
+                maxGlare: 0.2
+            });
+        } else {
+            // Fallback if jQuery not loaded
+            document.addEventListener('DOMContentLoaded', function() {
+                const cards = document.querySelectorAll('.feature-card');
+                cards.forEach(card => {
+                    card.addEventListener('mousemove', function(e) {
+                        const rect = this.getBoundingClientRect();
+                        const x = e.clientX - rect.left;
+                        const y = e.clientY - rect.top;
+                        
+                        const centerX = rect.width / 2;
+                        const centerY = rect.height / 2;
+                        
+                        const rotateY = (x - centerX) / 25;
+                        const rotateX = (centerY - y) / 25;
+                        
+                        this.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+                    });
+                    
+                    card.addEventListener('mouseleave', function() {
+                        this.style.transform = 'perspective(1000px) rotateX(0) rotateY(0)';
+                    });
+                });
+            });
+        }
+        
+        // Live Data Updates
+        function updateLiveData() {
+            const now = new Date();
+            
+            // Update all live data displays
+            document.getElementById('ai-stats').textContent = `Active: ${Math.floor(Math.random() * 50) + 200} Campaigns`;
+            document.getElementById('seo-stats').textContent = `Rank: #${Math.floor(Math.random() * 3) + 1} Positions`;
+            document.getElementById('web-stats').textContent = `Online: ${Math.floor(Math.random() * 20) + 80} Projects`;
+            document.getElementById('anim-stats').textContent = `Rendering: 4K ${Math.floor(Math.random() * 30) + 30}FPS`;
+            document.getElementById('transaction-stats').textContent = `Today: $${(Math.random() * 10000 + 20000).toLocaleString()}`;
+            document.getElementById('vip-stats').textContent = `Active VIPs: ${Math.floor(Math.random() * 10) + 45}`;
+            document.getElementById('analytics-stats').textContent = `Visitors: ${Math.floor(Math.random() * 500) + 1000} Live`;
+            document.getElementById('support-stats').textContent = `Response: < ${Math.floor(Math.random() * 3) + 1}min`;
+            document.getElementById('api-stats').textContent = `Connected: ${Math.floor(Math.random() * 50) + 150} APIs`;
+            document.getElementById('main-stats').textContent = `All Systems: ${now.getHours()}:${now.getMinutes()}:${now.getSeconds()}`;
+            
+            // Random notifications
+            if (Math.random() > 0.7) {
+                showNotification(`New Transaction: $${Math.floor(Math.random() * 5000) + 1000}`);
+            }
+            
+            // Update connection lines
+            drawConnectionLines();
+        }
+        
+        // Draw connection lines between cards
+        function drawConnectionLines() {
+            const linesContainer = document.querySelector('.connection-lines');
+            linesContainer.innerHTML = '';
+            
+            const cards = document.querySelectorAll('.feature-card');
+            const mainCard = document.querySelector('.main-feature');
+            const mainRect = mainCard.getBoundingClientRect();
+            const mainCenterX = mainRect.left + mainRect.width / 2;
+            const mainCenterY = mainRect.top + mainRect.height / 2;
+            
+            cards.forEach(card => {
+                if (card !== mainCard) {
+                    const rect = card.getBoundingClientRect();
+                    const centerX = rect.left + rect.width / 2;
+                    const centerY = rect.top + rect.height / 2;
+                    
+                    const line = document.createElement('div');
+                    line.className = 'connection-line';
+                    
+                    const length = Math.sqrt(
+                        Math.pow(centerX - mainCenterX, 2) + 
+                        Math.pow(centerY - mainCenterY, 2)
+                    );
+                    
+                    const angle = Math.atan2(centerY - mainCenterY, centerX - mainCenterX) * 180 / Math.PI;
+                    
+                    line.style.width = `${length}px`;
+                    line.style.top = `${mainCenterY}px`;
+                    line.style.left = `${mainCenterX}px`;
+                    line.style.transform = `rotate(${angle}deg)`;
+                    line.style.transformOrigin = '0 0';
+                    
+                    linesContainer.appendChild(line);
+                }
+            });
+        }
+        
+        // Show notification
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.innerHTML = `<i class="fas fa-bell"></i> ${message}`;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideIn 0.5s ease reverse';
+                setTimeout(() => {
+                    notification.style.display = 'none';
+                    notification.style.animation = '';
+                }, 500);
+            }, 3000);
+        }
+        
+        // Control Functions
+        function toggle3D() {
+            const container = document.getElementById('three-container');
+            const btn = event.target;
+            
+            if (container.style.display === 'none') {
+                container.style.display = 'block';
+                btn.innerHTML = '<i class="fas fa-cube"></i> 3D ON';
+                showNotification('3D Mode Activated');
+            } else {
+                container.style.display = 'none';
+                btn.innerHTML = '<i class="fas fa-cube"></i> 3D OFF';
+                showNotification('3D Mode Deactivated');
+            }
+        }
+        
+        function toggleAnimations() {
+            const cards = document.querySelectorAll('.feature-card');
+            cards.forEach(card => {
+                card.style.animation = card.style.animation ? '' : 'pulse 2s infinite';
+            });
+            showNotification('Animations Toggled');
+        }
+        
+        function showTransactions() {
+            document.getElementById('transaction-stats').style.color = '#ff00ff';
+            document.getElementById('transaction-stats').style.fontSize = '16px';
+            setTimeout(() => {
+                document.getElementById('transaction-stats').style.color = '';
+                document.getElementById('transaction-stats').style.fontSize = '';
+            }, 2000);
+            showNotification('Transaction Panel Highlighted');
+        }
+        
+        function showSEO() {
+            const seoCard = document.querySelector('.card-2');
+            seoCard.style.boxShadow = '0 0 80px rgba(0, 243, 255, 0.8)';
+            setTimeout(() => {
+                seoCard.style.boxShadow = '';
+            }, 2000);
+            showNotification('SEO Data Displayed');
+        }
+        
+        function showVIP() {
+            const vipCard = document.querySelector('.card-7');
+            vipCard.style.transform = 'scale(1.2)';
+            vipCard.style.zIndex = '100';
+            setTimeout(() => {
+                vipCard.style.transform = '';
+                vipCard.style.zIndex = '';
+            }, 2000);
+            showNotification('VIP Access Granted');
+        }
+        
+        function showAllFeatures() {
+            const cards = document.querySelectorAll('.feature-card');
+            cards.forEach(card => {
+                card.style.opacity = '1';
+                card.style.filter = 'none';
+            });
+            showNotification('All Features Visible');
+        }
+        
+        function downloadReport() {
+            showNotification('Exporting All Data...');
+            setTimeout(() => {
+                showNotification('Report Downloaded Successfully');
+            }, 1500);
+        }
+        
+        // Initialize Three.js 3D scene
+        function initThreeJS() {
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setClearColor(0x000000, 0);
+            document.getElementById('three-container').appendChild(renderer.domElement);
+            
+            // Add 3D objects
+            const geometry = new THREE.TorusGeometry(10, 3, 16, 100);
+            const material = new THREE.MeshBasicMaterial({ 
+                color: 0x00f3ff, 
+                wireframe: true,
+                transparent: true,
+                opacity: 0.1
+            });
+            const torus = new THREE.Mesh(geometry, material);
+            scene.add(torus);
+            
+            // Add particles
+            const particleGeometry = new THREE.BufferGeometry();
+            const particleCount = 500;
+            const posArray = new Float32Array(particleCount * 3);
+            
+            for(let i = 0; i < particleCount * 3; i++) {
+                posArray[i] = (Math.random() - 0.5) * 100;
+            }
+            
+            particleGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            
+            const particleMaterial = new THREE.PointsMaterial({
+                size: 0.05,
+                color: 0xb967ff,
+                transparent: true
+            });
+            
+            const particlesMesh = new THREE.Points(particleGeometry, particleMaterial);
+            scene.add(particlesMesh);
+            
+            camera.position.z = 30;
+            
+            // Controls
+            const controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableZoom = false;
+            controls.enablePan = false;
+            controls.autoRotate = true;
+            controls.autoRotateSpeed = 0.5;
+            
+            // Animation loop
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                torus.rotation.x += 0.005;
+                torus.rotation.y += 0.005;
+                
+                particlesMesh.rotation.y += 0.001;
+                
+                controls.update();
+                renderer.render(scene, camera);
+            }
+            
+            animate();
+            
+            // Handle window resize
+            window.addEventListener('resize', function() {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+        
+        // Initialize everything
+        document.addEventListener('DOMContentLoaded', function() {
+            // Start live data updates
+            setInterval(updateLiveData, 2000);
+            
+            // Initial update
+            updateLiveData();
+            
+            // Initialize 3D
+            try {
+                initThreeJS();
+            } catch(e) {
+                console.log('3D not available, continuing without it');
+            }
+            
+            // Show welcome notification
+            setTimeout(() => {
+                showNotification('Welcome to NEXUS AI - All Systems Visible');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
